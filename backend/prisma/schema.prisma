@@ -1,0 +1,172 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Board {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  classes   Class[]
+}
+
+model Class {
+  id        Int      @id @default(autoincrement())
+  name      String   
+  boardId   Int
+  board     Board    @relation(fields: [boardId], references: [id])
+  createdAt DateTime @default(now())
+
+  subjects Subject[]
+
+  products Product[]
+
+  @@unique([name, boardId])
+}
+
+model Subject {
+  id        Int      @id @default(autoincrement())
+  name      String
+  classId   Int
+  class     Class    @relation(fields: [classId], references: [id])
+  createdAt DateTime @default(now())
+
+  chapters  Chapter[]
+
+  products Product[]
+
+  @@unique([name, classId])
+}
+
+model Chapter {
+  id            Int        @id @default(autoincrement())
+  name          String
+  chapterNumber  Int
+  subjectId     Int
+  subject       Subject    @relation(fields: [subjectId], references: [id])
+  createdAt     DateTime   @default(now())
+  materials     Material[]
+
+  products Product[]
+
+  @@unique([chapterNumber, subjectId])
+}
+
+model Material {
+  id          Int      @id @default(autoincrement())
+  fileName    String
+  fileUrl     String
+  isSample    Boolean  @default(false)
+  chapterId   Int
+  chapter     Chapter  @relation(fields: [chapterId], references: [id])
+  createdAt   DateTime @default(now())
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password   String
+  role      String   @default("STUDENT")
+  createdAt DateTime @default(now())
+
+  orders      Order[]
+  entitlements Entitlement[]
+}
+
+
+enum ProductType {
+  CHAPTER
+  SUBJECT_PACK
+  CLASS_PASS_MONTHLY
+  CLASS_PASS_YEARLY
+  LIFETIME_BUNDLE
+}
+
+model Product {
+  id          Int         @id @default(autoincrement())
+  name        String
+  description String?
+  type        ProductType
+  isActive    Boolean     @default(true)
+
+  chapterId   Int?
+  subjectId   Int?
+  classId     Int?
+
+  chapter     Chapter?    @relation(fields: [chapterId], references: [id])
+  subject     Subject?    @relation(fields: [subjectId], references: [id])
+  class       Class?      @relation(fields: [classId], references: [id])
+
+  createdAt   DateTime    @default(now())
+
+  orderItems  OrderItem[]
+  entitlements Entitlement[]
+  prices      Price[]
+}
+
+model Price {
+  id          Int      @id @default(autoincrement())
+  productId   Int
+  amountPaise Int
+  gstRate     Int      @default(18)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  product     Product  @relation(fields: [productId], references: [id])
+}
+
+model Order {
+  id          Int         @id @default(autoincrement())
+  userId      Int
+  totalPaise  Int
+  status      String      @default("PENDING")
+  createdAt   DateTime    @default(now())
+
+  user        User        @relation(fields: [userId], references: [id])
+  items       OrderItem[]
+}
+
+model OrderItem {
+  id          Int       @id @default(autoincrement())
+  orderId     Int
+  productId   Int
+  pricePaise  Int
+  quantity    Int        @default(1)
+
+  order       Order      @relation(fields: [orderId], references: [id])
+  product     Product    @relation(fields: [productId], references: [id])
+}
+
+model Entitlement {
+  id          Int       @id @default(autoincrement())
+  userId      Int
+  productId   Int
+  startDate   DateTime  @default(now())
+  expiryDate  DateTime?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+
+  user        User      @relation(fields: [userId], references: [id])
+  product     Product   @relation(fields: [productId], references: [id])
+}
+
+model Coupon {
+  id          Int      @id @default(autoincrement())
+  code        String   @unique
+  discountType String
+  discount    Int
+  expiryDate  DateTime?
+  usageLimit  Int?
+  usedCount   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
