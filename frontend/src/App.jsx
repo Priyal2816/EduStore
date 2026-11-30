@@ -521,25 +521,49 @@ function Home() {
 
                           {chapter.materials?.length > 0 ? (
                             <div className="space-y-3">
-
                               {chapter.materials.map((material) => (
-                                <a
+                                <button
                                   key={material.id}
-                                  href={`http://localhost:5000${material.fileUrl}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="flex items-center justify-between gap-3 bg-indigo-50 hover:bg-indigo-100 border border-indigo-100 rounded-xl px-4 py-3 transition"
+                                  onClick={async () => {
+                                    const newTab = window.open("", "_blank");
+                                    try {
+                                      const token = localStorage.getItem("token");
+                                      const response = await fetch(
+                                        `http://localhost:5000/api/chapters/materials/file/${material.id}`,
+                                        {
+                                          headers: {
+                                            Authorization: `Bearer ${token}`,
+                                          },
+                                        }
+                                      );
+                                      if (!response.ok) {
+                                        if (newTab) newTab.close();
+                                          alert("Unable to open PDF. Please login or check access.");
+                                          return;
+                                      }
+                                      const blob = await response.blob();
+                                      const pdfUrl = URL.createObjectURL(blob);
+                                      if (newTab) {
+                                        newTab.location.href = pdfUrl;
+                                      } else {
+                                        window.location.href = pdfUrl;
+                                      }
+                                    } catch (error) {
+                                      if (newTab) newTab.close();
+                                        alert("Unable to open PDF.");
+                                    }
+                                  }}
+                                  className="flex items-center justify-between gap-3 bg-indigo-50 hover:bg-indigo-100 border border-indigo-100 rounded-xl px-4 py-3 transition w-full"
                                 >
                                   <span className="text-sm font-medium text-indigo-700">
                                     📄 View Sample PDF
                                   </span>
-
                                   {material.isSample && (
                                     <span className="bg-green-100 text-green-700 px-2 py-1 rounded-md text-xs font-semibold">
                                       FREE
                                     </span>
                                   )}
-                                </a>
+                                </button>
                               ))}
 
                             </div>
