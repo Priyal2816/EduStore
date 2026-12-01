@@ -538,8 +538,14 @@ function Home() {
                                       );
                                       if (!response.ok) {
                                         if (newTab) newTab.close();
-                                          alert("Unable to open PDF. Please login or check access.");
-                                          return;
+                                        if (response.status === 403) {
+                                          alert("This material requires a purchase. Please buy a plan to access it.");
+                                        } else if (response.status === 401) {
+                                          alert("Please login to access this PDF.");
+                                        } else {
+                                          alert("Unable to open PDF. Please try again.");
+                                        }
+                                        return;
                                       }
                                       const blob = await response.blob();
                                       const pdfUrl = URL.createObjectURL(blob);
@@ -556,7 +562,7 @@ function Home() {
                                   className="flex items-center justify-between gap-3 bg-indigo-50 hover:bg-indigo-100 border border-indigo-100 rounded-xl px-4 py-3 transition w-full"
                                 >
                                   <span className="text-sm font-medium text-indigo-700">
-                                    📄 View Sample PDF
+                                    📄 {material.isSample ? "View Sample PDF" : "View Paid PDF"}
                                   </span>
                                   {material.isSample && (
                                     <span className="bg-green-100 text-green-700 px-2 py-1 rounded-md text-xs font-semibold">
