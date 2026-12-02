@@ -13,6 +13,7 @@ function Home() {
   const [selectedBoard, setSelectedBoard] = useState("");
   const [selectedClass, setSelectedClass] = useState("");
   const [selectedSubject, setSelectedSubject] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
 
   const [loading, setLoading] = useState(true);
   const [catalogError, setCatalogError] = useState("");
@@ -69,7 +70,24 @@ function Home() {
   }, []);
 
   const filteredChapters = chapters
-    .filter((item) => String(item.subjectId) === selectedSubject)
+    .filter((item) => {
+      const search = searchTerm.trim().toLowerCase();
+      if (search.length === 1) {
+        return false;
+      }
+      const subject = subjects.find(
+        (s) => String(s.id) === String(item.subjectId)
+      );
+      const matchesSearch =
+        !search ||
+        item.name?.toLowerCase().includes(search) ||
+        subject?.name?.toLowerCase().includes(search);
+
+      const matchesSubject =
+        search.length >= 2 ? true : String(item.subjectId) === selectedSubject;
+
+      return matchesSearch && matchesSubject;
+    })
     .sort((a, b) => a.chapterNumber - b.chapterNumber);
 
   const currentSubject = subjects.find(
@@ -381,6 +399,37 @@ function Home() {
           </div>
 
           {/* Selection Panel */}
+          <div className="max-w-2xl mx-auto mb-10 text-center">
+            <h3 className="text-2xl md:text-3xl font-bold text-slate-800 mb-3">
+              Find Your Learning Content
+            </h3>
+             
+            <p className="text-gray-500 mb-6">
+              Search for your favourite subjects and chapters
+            </p>
+
+            <div className="relative">
+              <span className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 text-xl">
+                🔍
+              </span>
+
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="What do you want to learn today?"
+                className="w-full pl-14 pr-5 py-4 rounded-2xl border border-slate-200 bg-white shadow-md text-slate-800 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200"
+              />
+            </div>
+          </div>
+          <div className="mb-5">
+            <h3 className="text-xl md:text-2xl font-bold text-slate-800">
+              Explore by Category
+            </h3>
+            <p className="text-sm text-slate-500 mt-1">
+              Choose your board, class and subject to explore learning materials.
+            </p>
+          </div>
           {loading ? (
             <p className="text-gray-500">Loading catalogue...</p>
           ) : catalogError ? (
@@ -389,7 +438,7 @@ function Home() {
             </div>
           ) : (
             <>
-              <div className="bg-white p-5 md:p-6 rounded-2xl border border-gray-200 shadow-sm">
+              <div className="bg-white p-6 md:p-8 rounded-3xl border border-slate-200 shadow-lg">
 
                 <div className="grid md:grid-cols-3 gap-5">
 
@@ -406,7 +455,7 @@ function Home() {
                         setSelectedClass("");
                         setSelectedSubject("");
                       }}
-                      className="w-full border border-gray-200 rounded-xl p-3 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full mt-1 border border-slate-200 rounded-xl px-4 py-3.5 bg-slate-50 text-slate-700 font-medium shadow-sm hover:border-indigo-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 cursor-pointer"
                     >
                       <option value="">Choose Board</option>
 
@@ -431,7 +480,7 @@ function Home() {
                         setSelectedSubject("");
                       }}
                       disabled={!selectedBoard}
-                      className="w-full border border-gray-200 rounded-xl p-3 bg-slate-50 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full mt-1 border border-slate-200 rounded-xl px-4 py-3.5 bg-slate-50 text-slate-700 font-medium shadow-sm hover:border-indigo-300 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 cursor-pointer"
                     >
                       <option value="">Choose Class</option>
 
@@ -460,7 +509,7 @@ function Home() {
                         setSelectedSubject(e.target.value)
                       }
                       disabled={!selectedClass}
-                      className="w-full border border-gray-200 rounded-xl p-3 bg-slate-50 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full mt-1 border border-slate-200 rounded-xl px-4 py-3.5 bg-slate-50 text-slate-700 font-medium shadow-sm hover:border-indigo-300 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 cursor-pointer"
                     >
                       <option value="">Choose Subject</option>
 
@@ -481,7 +530,7 @@ function Home() {
               </div>
 
               {/* Chapters */}
-              {selectedSubject && (
+              {(selectedSubject || searchTerm.trim()) && (
                 <div className="mt-10">
 
                   <div className="flex justify-between items-center flex-wrap gap-3 mb-6">
@@ -595,7 +644,7 @@ function Home() {
               )}
 
               {/* Empty State */}
-              {!selectedSubject && (
+              {!selectedSubject && !searchTerm.trim() && (
                 <div className="mt-8 bg-white rounded-2xl border border-gray-200 p-8 text-center">
                   <div className="text-4xl mb-3">📖</div>
 

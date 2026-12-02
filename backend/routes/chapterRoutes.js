@@ -17,17 +17,18 @@ const {
 
 const protect = require("../middleware/authMiddleware");
 const upload = require("../middleware/upload");
+const adminOnly = require("../middleware/adminMiddleware");
 
 // Chapter APIs
 router.get("/", getAllChapters);
-router.post("/", createChapter);
-router.put("/:id", updateChapter);
-router.delete("/:id", deleteChapter);
+router.post("/", protect, adminOnly, createChapter);
+router.put("/:id", protect, adminOnly, updateChapter);
+router.delete("/:id", protect, adminOnly, deleteChapter);
 
 // Material APIs
 router.get("/materials", getAllMaterials);
 router.get("/materials/file/:id", protect, getMaterialFile);
-router.post("/:chapterId/materials", upload.single("pdf"), uploadMaterial);
-router.delete("/materials/:id", deleteMaterial);
+router.post("/:chapterId/materials", protect, adminOnly, upload.single("pdf"), uploadMaterial);
+router.delete("/materials/:id", protect, adminOnly, deleteMaterial);
 
 module.exports = router;
